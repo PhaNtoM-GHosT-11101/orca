@@ -48,6 +48,12 @@ async function bootOrcadBunBinary(): Promise<void> {
       }
       return
     }
+    if (childName === 'daemon-entry' && process.env.LAB_DAEMON === 'exit') {
+      process.exit(7)
+    }
+    if (childName === 'daemon-entry' && process.env.LAB_DAEMON === 'hang') {
+      await new Promise((resolve) => setTimeout(resolve, 600_000))
+    }
     // Bun reads BUN_OPTIONS before JS starts; clear our internal --smol marker on non-CLI internal children only.
     if (process.env.BUN_OPTIONS === '--smol') {
       delete process.env.BUN_OPTIONS
