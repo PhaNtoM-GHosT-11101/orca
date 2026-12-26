@@ -247,6 +247,11 @@ export function startFailureCopy(t: Translate) {
         "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
         values
       ),
+    wslOffline: (values) => t('automations.runFailures.wslBridgeOffline', COPY.wslOffline, values),
+    wslDriveOffline: (values) =>
+      t('automations.runFailures.wslBridgeOfflineDrive', COPY.wslDriveOffline, values),
+    wslDriveWorkspaceOffline: (values) =>
+      t('session.failure.wslDriveWorkspaceOffline', COPY.wslDriveWorkspaceOffline, values),
     conversationOpenElsewhere: (values) =>
       t(
         'session.failure.conversationOpenElsewhere',
