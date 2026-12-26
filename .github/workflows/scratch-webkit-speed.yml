@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v6
         with: { path: new, persist-credentials: false }
       - uses: actions/checkout@v6
-        with: { path: old, ref: 2d10af5dce1, fetch-depth: 0, filter: 'blob:none', persist-credentials: false }
+        with: { path: old, ref: 2d10af5dce167ff2333c385ad6b3fe5a83c8f29b, persist-credentials: false }
       - uses: actions/checkout@v6
         with: { path: mid, ref: 8f6749eb70ce50e935da85b09e5b67274ccbea7f, persist-credentials: false }
       - uses: actions/setup-node@v6
