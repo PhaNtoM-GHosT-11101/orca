@@ -1,0 +1,56 @@
+name: Scratch WebKit speed
+on:
+  push:
+    branches: [nwparker/scratch-webkit-speed]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-webkit-speed
+  cancel-in-progress: true
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: new, persist-credentials: false }
+      - uses: actions/checkout@v6
+        with: { path: old, ref: 2d10af5dce1, fetch-depth: 0, filter: 'blob:none', persist-credentials: false }
+      - uses: actions/checkout@v6
+        with: { path: mid, ref: 8f6749eb70ce50e935da85b09e5b67274ccbea7f, persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version-file: new/package.json, package-manager-cache: false }
+      - run: |
+          npm i -g "$(node -p "require('./new/package.json').packageManager.split('+')[0]")"
+          for d in new old mid; do (cd $d/mobile && pnpm install --frozen-lockfile); done
+          (cd new && pnpm install --frozen-lockfile --ignore-scripts && node config/scripts/workspace-package-build/build-workspace-packages.mjs)
+          node new/scratch-ios/pages.mjs "$PWD/pages" "$PWD/new" "$PWD/old" "$PWD/mid"
+          echo 'window.__FX=[]' > pages/fixtures.js
+      - uses: actions/upload-artifact@v4
+        with: { name: pages, path: pages, retention-days: 3 }
+  webkit:
+    needs: pages
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        runner: [macos-15, macos-26]
+        cols: ['45', '120']
+        kind: [app, served]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false, sparse-checkout: scratch-ios }
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, package-manager-cache: false }
+      - uses: actions/download-artifact@v5
+        with: { name: pages, path: pages }
+      - run: sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu
+      - run: node scratch-ios/run.mjs macos
+        env: { PAGES: '${{ github.workspace }}/pages', OUT: '${{ github.workspace }}/out', COLS: '${{ matrix.cols }}', KIND: '${{ matrix.kind }}', ROUNDS: '24' }
+      - if: always()
+        run: node scratch-ios/sum.mjs out/macos-*
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'out-${{ matrix.runner }}-${{ matrix.cols }}-${{ matrix.kind }}', path: out, retention-days: 3 }
