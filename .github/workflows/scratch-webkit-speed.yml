@@ -25,7 +25,7 @@ jobs:
           for d in new old mid; do (cd $d/mobile && pnpm install --frozen-lockfile); done
           (cd new && pnpm install --frozen-lockfile --ignore-scripts && node config/scripts/workspace-package-build/build-workspace-packages.mjs)
           node new/scratch-ios/pages.mjs "$PWD/pages" "$PWD/new" "$PWD/old" "$PWD/mid"
-          echo 'window.__FX=[]' > pages/fixtures.js
+          echo 'window.__FX=[];' > pages/fixtures.js
       - uses: actions/upload-artifact@v4
         with: { name: pages, path: pages, retention-days: 3 }
   webkit:
